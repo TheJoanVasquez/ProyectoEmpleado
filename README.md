@@ -240,7 +240,8 @@ src/
     ├── payslips.controller.ts
     ├── payslips.service.ts
     └── payslips.module.ts
-
+```
+```
 1) payroll-types -> CRUD de tipos de planilla (semanal, quincenal, mensual) por org
 2) payroll -> períodos/ejecuciones de nómina, cálculo, bloqueo al cerrar
 3) deductions -> reglas configurables + deducciones activas por empleado (vigencias/topes)
