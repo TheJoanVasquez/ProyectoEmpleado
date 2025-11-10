@@ -190,7 +190,7 @@ src/
 | `employee-records`  | Vinculación de empleados con documentos o registros de gestión.              |
 | `record-documents`  | Archivos asociados a expedientes o historial del colaborador.               |
 
----
+```
 // === README (resumen rápido) ===
 Nuevos módulos agregados:
 ├── payroll-types/
@@ -239,8 +239,8 @@ Nuevos módulos agregados:
 ├── payslips.controller.ts
 ├── payslips.service.ts
 └── payslips.module.ts
-```
-```
+
+
 1) payroll-types -> CRUD de tipos de planilla (semanal, quincenal, mensual) por org
 2) payroll -> períodos/ejecuciones de nómina, cálculo, bloqueo al cerrar
 3) deductions -> reglas configurables + deducciones activas por empleado (vigencias/topes)
