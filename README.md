@@ -193,53 +193,52 @@ src/
 ---
 // === README (resumen rápido) ===
 Nuevos módulos agregados:
-src/
 ├── payroll-types/
-│   ├── dto/
-│   │   ├── create-payroll-type.dto.ts
-│   │   └── update-payroll-type.dto.ts
-│   ├── entities/
-│   │   └── payroll-type.entity.ts
-│   ├── payroll-types.controller.ts
-│   ├── payroll-types.service.ts
-│   └── payroll-types.module.ts
+│ ├── dto/
+│ │ ├── create-payroll-type.dto.ts
+│ │ └── update-payroll-type.dto.ts
+│ ├── entities/
+│ │ └── payroll-type.entity.ts
+│ ├── payroll-types.controller.ts
+│ ├── payroll-types.service.ts
+│ └── payroll-types.module.ts
 │
 ├── payroll/
-│   ├── dto/
-│   │   ├── create-payroll-run.dto.ts
-│   │   └── calc-request.dto.ts
-│   ├── entities/
-│   │   ├── payroll-run.entity.ts
-│   │   └── payroll-line.entity.ts
-│   ├── payroll.controller.ts
-│   ├── payroll.service.ts
-│   └── payroll.module.ts
+│ ├── dto/
+│ │ ├── create-payroll-run.dto.ts
+│ │ └── calc-request.dto.ts
+│ ├── entities/
+│ │ ├── payroll-run.entity.ts
+│ │ └── payroll-line.entity.ts
+│ ├── payroll.controller.ts
+│ ├── payroll.service.ts
+│ └── payroll.module.ts
 │
 ├── deductions/
-│   ├── dto/
-│   │   ├── create-deduction-rule.dto.ts
-│   │   └── activate-deduction.dto.ts
-│   ├── entities/
-│   │   ├── deduction-rule.entity.ts
-│   │   └── active-deduction.entity.ts
-│   ├── deductions.controller.ts
-│   ├── deductions.service.ts
-│   └── deductions.module.ts
+│ ├── dto/
+│ │ ├── create-deduction-rule.dto.ts
+│ │ └── activate-deduction.dto.ts
+│ ├── entities/
+│ │ ├── deduction-rule.entity.ts
+│ │ └── active-deduction.entity.ts
+│ ├── deductions.controller.ts
+│ ├── deductions.service.ts
+│ └── deductions.module.ts
 │
 ├── payroll-reports/
-│   ├── payroll-reports.controller.ts
-│   ├── payroll-reports.service.ts
-│   └── payroll-reports.module.ts
+│ ├── payroll-reports.controller.ts
+│ ├── payroll-reports.service.ts
+│ └── payroll-reports.module.ts
 │
 ├── accounting/
-│   ├── accounting.controller.ts
-│   ├── accounting.service.ts
-│   └── accounting.module.ts
+│ ├── accounting.controller.ts
+│ ├── accounting.service.ts
+│ └── accounting.module.ts
 │
 └── payslips/
-    ├── payslips.controller.ts
-    ├── payslips.service.ts
-    └── payslips.module.ts
+├── payslips.controller.ts
+├── payslips.service.ts
+└── payslips.module.ts
 ```
 ```
 1) payroll-types -> CRUD de tipos de planilla (semanal, quincenal, mensual) por org
