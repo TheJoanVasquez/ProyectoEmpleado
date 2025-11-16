@@ -16,7 +16,7 @@ org_id: string;
 
 
 @Column('uuid')
-payroll_type_id: string; // FK manual, sin cascade
+payroll_type_id: string; 
 
 
 @Column({ type: 'date' })

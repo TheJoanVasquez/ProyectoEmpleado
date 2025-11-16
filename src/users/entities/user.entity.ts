@@ -26,7 +26,6 @@ export class User {
   @Column({ type: 'varchar', length: 100 })
   username: string;
 
-  // Campo de contraseña (mapea el nombre que usa tu compañera)
   @Column({ type: 'varchar', length: 255, name: 'password_hash' })
   passwordHash: string;
 
@@ -34,7 +33,6 @@ export class User {
   @Column({ type: 'varchar', length: 50, nullable: true })
   role: string;
 
-  // --- Campos adicionales que necesita tu compañera ---
   @Column({ type: 'varchar', length: 255, nullable: true })
   email: string;
 

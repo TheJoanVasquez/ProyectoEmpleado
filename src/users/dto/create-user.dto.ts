@@ -2,26 +2,19 @@
 import { IsNotEmpty, IsString, IsUUID, IsOptional, IsEmail, IsBoolean, ValidateIf, IsDateString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-/**
- * DTO flexible:
- * - Acepta tu shape original (username, password, role, employee_id)
- * - Acepta el shape de tu compañera (username, passwordHash, email?, isActive?, lastLogin?)
- * - Mantiene actor_user_id opcional.
- */
 export class CreateUserDto {
   @ApiProperty({ description: 'Nombre de usuario para acceder al sistema' })
   @IsString()
   @IsNotEmpty()
   username: string;
 
-  // Tu campo original
   @ApiPropertyOptional({ description: 'Contraseña del usuario (tu shape)' })
   @ValidateIf(o => !o.passwordHash) // válido si NO viene passwordHash
   @IsString()
   @IsOptional()
   password?: string;
 
-  // Campo de tu compañera
+ 
   @ApiPropertyOptional({ description: 'Hash de la contraseña (shape compañera)' })
   @ValidateIf(o => !o.password) // válido si NO viene password
   @IsString()
@@ -38,7 +31,6 @@ export class CreateUserDto {
   @IsNotEmpty()
   employee_id: string;
 
-  // Campos extra que ella usa
   @ApiPropertyOptional({ description: 'Correo del usuario (único)' })
   @IsEmail()
   @IsOptional()

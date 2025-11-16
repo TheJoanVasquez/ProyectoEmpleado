@@ -104,7 +104,7 @@ export class EmployeesService {
 
       const saved = await queryRunner.manager.save(employee);
 
-      // ⬇️ CREATE: sin cambiar tu lógica, añadimos org_id al context (new lo rellena el service por fallback)
+      // CREATE: sin cambiar tu lógica, añadimos org_id al context (new lo rellena el service por fallback)
       await this.logs.createLog(dto.org_id, 'EMPLOYEE_CREATE', { ...saved, org_id: dto.org_id }, queryRunner);
       await this.histories.createHistory('employee', saved.employee_id, 'CREATED', saved, queryRunner);
 
@@ -154,7 +154,7 @@ export class EmployeesService {
       Object.assign(employee, dto);
       const saved = await queryRunner.manager.save(employee);
 
-      // ⬇️ Log: misma acción, solo añadimos old/new en el context para que el service llene old_values/new_values
+      // Log: misma acción, solo añadimos old/new en el context para que el service llene old_values/new_values
       await this.logs.createLog(org_id, 'EMPLOYEE_UPDATE', {
         org_id,
         old: before,
@@ -229,7 +229,7 @@ export class EmployeesService {
       employee.status = 'Inactivo';
       await queryRunner.manager.save(employee);
 
-      // ⬇️ Log: misma acción, solo añadimos old para que el service llene old_values (DELETE)
+      // Log: misma acción, solo añadimos old para que el service llene old_values (DELETE)
       await this.logs.createLog(org_id, 'EMPLOYEE_DELETE', {
         org_id,
         old: beforeDelete,

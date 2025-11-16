@@ -1,5 +1,3 @@
-// src/record-documents/dto/create-record-document.dto.ts
-
 import {
   IsUUID,
   IsNotEmpty,

@@ -1,4 +1,3 @@
-// src/payroll/dto/calc-request.dto.ts
 import {
   IsUUID,
   IsOptional,
@@ -43,7 +42,7 @@ export class CalcRequestDto {
   @IsUUID()
   payroll_run_id: string;
 
-  // ── Campos opcionales que tu servicio ya usa en computeAll (no rompen lo actual)
+
   @IsOptional()
   @IsIn(['WEEKLY', 'BIWEEKLY', 'MONTHLY'])
   periodicity?: 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';

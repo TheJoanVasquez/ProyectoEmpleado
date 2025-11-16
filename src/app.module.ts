@@ -12,7 +12,6 @@ import { EmployeeRecordsModule } from './employee-records/employee-records.modul
 import { RecordDocumentsModule } from './record-documents/record-documents.module';
 import { LoggerModule } from './common/logger/logger.module';
 
-// 👇 Nuevos módulos de nómina
 import { PayrollTypesModule } from './payroll-all/payroll-types/payroll-types.module';
 import { PayrollModule } from './payroll-all/payroll/payroll.module';
 import { DeductionsModule } from './payroll-all/deductions/deductions.module';

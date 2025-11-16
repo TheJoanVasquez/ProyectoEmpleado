@@ -17,20 +17,22 @@ export class PayrollController {
     return this.service.closeRun(org_id, id);
   }
 
-  // Calcula TODO el RUN (todas las líneas) - ya lo tenías
+  // Calcula TODO el RUN
   @Post('calculate')
   calculate(@Body() dto: CalcRequestDto) {
     return this.service.calculate(dto);
   }
 
-  // NUEVO: Calcula SOLO un empleado del RUN (sin cambiar tu lógica previa)
+  // Calcula SOLO un empleado del RUN
   @Post('calculate-one')
   async calculateOne(@Body() body: any) {
-    const { org_id, payroll_run_id, employee_id } = body || {};
+    const { org_id, payroll_run_id, employee_id, ...rest } = body || {};
     if (!org_id || !payroll_run_id || !employee_id) {
       throw new BadRequestException('org_id, payroll_run_id y employee_id son requeridos');
     }
-    return this.service.calculateEmployee(org_id, payroll_run_id, employee_id);
+    // rest puede contener: periodicity, period_start, period_end,
+    // base_monthly_crc, overtime_hours, bonuses, incapacities, unpaid_leaves, etc.
+    return this.service.calculateEmployee(org_id, payroll_run_id, employee_id, rest);
   }
 
   @Get('runs')

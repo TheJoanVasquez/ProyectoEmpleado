@@ -11,6 +11,6 @@ import { DeductionsController } from './deductions.controller';
   imports: [TypeOrmModule.forFeature([DeductionRule, ActiveDeduction])],
   controllers: [DeductionsController],
   providers: [DeductionsService],
-  exports: [DeductionsService], // usado por payroll.service.ts
+  exports: [DeductionsService], 
 })
 export class DeductionsModule {}

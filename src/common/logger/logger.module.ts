@@ -1,4 +1,3 @@
-// src/common/logger/logger.module.ts
 import { Global, Module } from '@nestjs/common';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
@@ -38,7 +37,7 @@ import { HistoriesModule } from '../../histories/histories.module';
   exports: [
     AppLogger,
     AppLoggerService,
-    WinstonModule, // ✅ ¡Exporta Winston también!
+    WinstonModule, // 
   ],
 })
 export class LoggerModule {}

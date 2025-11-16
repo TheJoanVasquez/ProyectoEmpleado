@@ -17,14 +17,14 @@ export class PayrollLine {
   @Column('uuid')
   employee_id: string;
 
-  // === NUEVOS CAMPOS PARA CANTIDADES ===
+
   @Column({ type: 'numeric', precision: 5, scale: 2, default: 0 })
   days_worked: string; // ej. 15.00
 
   @Column({ type: 'numeric', precision: 8, scale: 2, default: 0 })
   overtime_hours: string; // ej. 12.50
 
-  // 👇 NUEVO: guarda el resultado del cálculo (deducciones legales + extras)
+  // Guarda el resultado del cálculo (deducciones legales + extras)
   @Column({ type: 'jsonb', nullable: true })
   breakdown?: any; // {gross, total_deductions_crc, breakdown:{ccss_worker_crc,...}}
 

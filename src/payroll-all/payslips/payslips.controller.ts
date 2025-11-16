@@ -1,4 +1,3 @@
-// src/payroll-all/payslips/payslips.controller.ts
 import { Controller, Get, Query, Res, BadRequestException } from '@nestjs/common';
 import type { Response } from 'express';
 import { PayslipsService } from './payslips.service';

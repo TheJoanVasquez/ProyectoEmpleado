@@ -10,7 +10,6 @@ import { PayrollController } from './payroll.controller';
 import { EmployeesModule } from '../../employees/employees.module';
 import { DeductionsModule } from '../deductions/deductions.module';
 
-// 👇 importa los módulos que proveen LogsService e HistoriesService
 import { LogsModule } from '../../logs/logs.module';
 import { HistoriesModule } from '../../histories/histories.module';
 
@@ -19,8 +18,8 @@ import { HistoriesModule } from '../../histories/histories.module';
     TypeOrmModule.forFeature([PayrollRun, PayrollLine]),
     EmployeesModule,
     DeductionsModule,
-    LogsModule,       // ← necesario para inyectar LogsService
-    HistoriesModule,  // ← necesario para inyectar HistoriesService
+    LogsModule,      
+    HistoriesModule,  
   ],
   controllers: [PayrollController],
   providers: [PayrollService],

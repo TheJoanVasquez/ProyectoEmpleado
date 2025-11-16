@@ -103,13 +103,7 @@ export class DeductionsService {
 
   // ────────── Motor Costa Rica + activas ──────────
   /**
-   * computeAll: aplica deducciones legales CR + activas vigentes del empleado.
-   * input:
-   *  - base_monthly_crc (number), overtime_hours (number), bonuses (number),
-   *  - periodicity ('WEEKLY'|'BIWEEKLY'|'MONTHLY'),
-   *  - period_start, period_end (ISO strings),
-   *  - dependents_children (number), spouse_credit (boolean)
-   *  - incapacities? [{start_date,end_date,percent_company,percent_ccss?}]
+   * computeAll: Aplica deducciones legales CR + activas vigentes del empleado.
    */
   async computeAll(org_id: string, employee_id: string, input: any) {
     const legal = this.calcCostaRica(input);
@@ -142,7 +136,7 @@ export class DeductionsService {
       total_deductions_crc: Math.round(total),
       net_pay_crc: Math.round(legal.gross - total),
 
-      // NUEVO: bloque con métricas del período (para PDF)
+      // Bloque con métricas del período (para PDF)
       period: {
         start: input.period_start ?? null,
         end: input.period_end ?? null,
@@ -150,6 +144,8 @@ export class DeductionsService {
         days_period: legal.details.period_days,
         days_worked: legal.details.days_worked,
         incap_days: legal.details.incap_days,
+        // NUEVO: días de vacaciones/permiso sin salario
+        unpaid_leave_days: legal.details.unpaid_leave_days,
       },
 
       breakdown: {
@@ -157,11 +153,16 @@ export class DeductionsService {
         banco_popular_crc: Math.round(legal.details.banco_popular_crc),
         renta_crc: Math.round(legal.details.renta_crc),
 
-        // NUEVO: monto pagado por empresa en incapacidades (ingreso)
-        incap_company_paid_crc: Math.round(legal.details.incap_company_paid_crc || 0),
+        // Monto pagado por empresa en incapacidades (ingreso)
+        incap_company_paid_crc: Math.round(
+          legal.details.incap_company_paid_crc || 0,
+        ),
 
         // Nota informativa (si hubo percent_ccss en las incapacidades)
         incap_ccss_note: legal.details.incap_ccss_note,
+
+        // NUEVO: referencia de cuánto se dejó de pagar por días sin salario
+        unpaid_leave_crc: Math.round(legal.details.unpaid_leave_crc || 0),
 
         // Deducciones activas (tu lógica intacta)
         extras: extrasWithCap.map((v, i) => ({
@@ -210,7 +211,7 @@ export class DeductionsService {
   }
 
   /**
-   * Ajusta base del período por incapacidades (si se proveen period_* e incapacities).
+   * Ajusta base del período por incapacidades y vacaciones sin pago (si se proveen period_* e incapacities/unpaid_leaves).
    * Mantiene equivalencia con tu lógica original cuando no se envían esos campos.
    */
   private calcCostaRica(input: any) {
@@ -267,8 +268,33 @@ export class DeductionsService {
       ? dailyBase * Math.max(0, incapDaysTotal - incapCompanyPaidDaysEquiv)
       : 0;
 
+    // ── VACACIONES / PERMISOS SIN GOCE DE SALARIO (unpaid_leaves)
+    let unpaidLeaveDaysTotal = 0;
+
+    const unpaidLeaves: Array<{
+      start_date: string;
+      end_date: string;
+    }> = Array.isArray(input.unpaid_leaves) ? input.unpaid_leaves : [];
+
+    if (hasPeriod && unpaidLeaves.length > 0) {
+      for (const leave of unpaidLeaves) {
+        const days = this.overlapDays(
+          leave.start_date,
+          leave.end_date,
+          periodStart!,
+          periodEnd!,
+        );
+        if (days <= 0) continue;
+        unpaidLeaveDaysTotal += days;
+      }
+    }
+
+    const unpaidLeaveCRC = hasPeriod
+      ? dailyBase * unpaidLeaveDaysTotal
+      : 0;
+
     // Base del período ajustada
-    const basePer = fullBase - incapUnpaidPortionCRC;
+    const basePer = fullBase - incapUnpaidPortionCRC - unpaidLeaveCRC;
 
     // Horas extra y bonos (mantienes tu lógica de sumarlos aparte)
     const hourly = Number(input.hourly_rate) || baseMonthly / 30 / 8;
@@ -287,7 +313,7 @@ export class DeductionsService {
 
     // ISR mensual y prorrateo al período (tu lógica original)
     const rentaBaseMensual =
-      baseMonthly + (overtime + bonuses) / f; // mensualizamos extras
+      baseMonthly + (overtime + bonuses) / f;
     const rentaMensualBruta = this.rentaMensual2025(rentaBaseMensual);
     const rentaCred = this.rentaCreditosMensuales2025(
       Number(input.dependents_children || 0),
@@ -300,7 +326,7 @@ export class DeductionsService {
 
     // Métricas para PDF
     const daysWorked = hasPeriod
-      ? Math.max(0, periodDaysNominal - incapDaysTotal)
+      ? Math.max(0, periodDaysNominal - incapDaysTotal - unpaidLeaveDaysTotal)
       : periodDaysNominal;
 
     const incapCompanyPaidCRC = hasPeriod
@@ -325,13 +351,17 @@ export class DeductionsService {
         renta_crc: rentaPeriodo,
         factor: f,
 
-        // Nuevos detalles para el recibo
+        // Detalles para el recibo
         period_days: periodDaysNominal,
         days_worked: daysWorked,
         incap_days: hasPeriod ? incapDaysTotal : 0,
         incap_company_paid_crc: incapCompanyPaidCRC,
         daily_base_crc: dailyBase,
         incap_ccss_note: incapCcssNote,
+
+        // NUEVO: métricas de vacaciones / permisos sin salario
+        unpaid_leave_days: hasPeriod ? unpaidLeaveDaysTotal : 0,
+        unpaid_leave_crc: unpaidLeaveCRC,
       },
     };
   }

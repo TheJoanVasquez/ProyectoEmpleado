@@ -24,7 +24,7 @@ export class DeductionRule {
   @Column({ type: 'enum', enum: ['PERCENT', 'FIXED', 'FORMULA'] })
   type: DeductionRuleType;
 
-  // Para PERCENT: porcentaje (0–100). Para FIXED: monto en CRC. Para FORMULA: valor base (opcional).
+
   @Column({ type: 'numeric', precision: 12, scale: 2, default: 0 })
   value: number;
 

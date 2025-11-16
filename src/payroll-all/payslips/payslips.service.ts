@@ -1,4 +1,3 @@
-// src/payroll-all/payslips/payslips.service.ts
 import { Injectable, NotFoundException } from '@nestjs/common';
 import PdfPrinter from 'pdfmake';
 import type {
@@ -110,14 +109,24 @@ export class PayslipsService {
       this.parseAmount(breakdown?.totales?.neto) ??
       totalDevNum - totalDedNum;
 
-    // Datos mínimos para la fila "Días Incapacitados"
+    // Datos mínimos para la fila "Días Incapacitados" y "Vacaciones sin goce"
     const period: any = breakdown?.period ?? breakdown?.raw?.period ?? {};
     const details: any = breakdown?.raw?.details ?? {};
     const bk: any = breakdown?.raw?.breakdown ?? breakdown?.breakdown ?? {};
 
     const periodoData = {
+      // ya existente
       diasIncapacidad: this.coalesceNumber(period?.incap_days, details?.incap_days) ?? 0,
-      incapEmpresaCRC: this.coalesceNumber(bk?.incap_company_paid_crc, breakdown?.incap_company_paid_crc) ?? 0,
+      incapEmpresaCRC:
+        this.coalesceNumber(bk?.incap_company_paid_crc, breakdown?.incap_company_paid_crc) ?? 0,
+
+      // NUEVO: días vacaciones / permisos sin goce de salario
+      unpaidLeaveDays:
+        this.coalesceNumber(period?.unpaid_leave_days, details?.unpaid_leave_days) ?? 0,
+
+      // NUEVO: monto no pagado por esos días (solo informativo, no cambiamos lógica)
+      unpaidLeaveCRC:
+        this.coalesceNumber(bk?.unpaid_leave_crc, breakdown?.unpaid_leave_crc) ?? 0,
     };
 
     return {
@@ -155,7 +164,9 @@ export class PayslipsService {
     const devs: any[] = Array.isArray(payload.devengados) ? payload.devengados : [];
     const deds: any[] = Array.isArray(payload.deducciones) ? payload.deducciones : [];
 
-    // Construimos SIEMPRE la fila "Días Incapacitados"
+    // ───────────────
+    // Fila DÍAS INCAPACITADOS 
+    // ───────────────
     const diasIncap = payload?.periodoData?.diasIncapacidad ?? 0;
     const incapEmpresaCRC = this.num(payload?.periodoData?.incapEmpresaCRC ?? 0);
 
@@ -166,7 +177,22 @@ export class PayslipsService {
       monto: this.printAmount(incapEmpresaCRC), // aunque sea 0.00
     };
 
-    // Si ya existe una fila de incapacidad, la reemplazamos; si no, la insertamos después de "Días Laborados"
+    // ───────────────
+    // Fila DÍAS VACACIONES SIN GOCE DE SALARIO
+    // ───────────────
+    const unpaidLeaveDays = payload?.periodoData?.unpaidLeaveDays ?? 0;
+    const unpaidLeaveCRC = this.num(payload?.periodoData?.unpaidLeaveCRC ?? 0);
+
+    const unpaidLeaveRow = {
+      concepto: 'Días Vacaciones sin Goce de Salario',
+      cantidad: String(unpaidLeaveDays),
+      moneda: '₡',
+      // Importante: mostramos el monto para información, pero NO tocamos los totales,
+      // que vienen ya calculados en breakdown.
+      monto: this.printAmount(unpaidLeaveCRC),
+    };
+
+    // Si ya existe una fila de incapacidad, la reemplazamos; si no, la insertamos.
     let devRows = [...devs];
     const idxIncap = devRows.findIndex(
       (d) => typeof d?.concepto === 'string' && /incapac/i.test(d.concepto),
@@ -179,6 +205,29 @@ export class PayslipsService {
       );
       if (idxLaborados >= 0) devRows.splice(idxLaborados + 1, 0, incapRow);
       else devRows.push(incapRow);
+    }
+
+    // Insertamos la fila de vacaciones sin goce sólo si hay días (>0)
+    if (unpaidLeaveDays > 0) {
+      const idxVac = devRows.findIndex(
+        (d) =>
+          typeof d?.concepto === 'string' &&
+          /vacac/i.test(d.concepto) &&
+          /goce/i.test(d.concepto),
+      );
+      if (idxVac >= 0) {
+        devRows[idxVac] = unpaidLeaveRow;
+      } else {
+        // Intentamos colocarla después de "Días Incapacitados" si existe
+        const idxAfterIncap = devRows.findIndex(
+          (d) => typeof d?.concepto === 'string' && /Incapacitados/i.test(d.concepto),
+        );
+        if (idxAfterIncap >= 0) {
+          devRows.splice(idxAfterIncap + 1, 0, unpaidLeaveRow);
+        } else {
+          devRows.push(unpaidLeaveRow);
+        }
+      }
     }
 
     // DEVENGADOS
